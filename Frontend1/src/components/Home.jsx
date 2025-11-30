@@ -10,7 +10,12 @@ function Home() {
   const [products, setProducts]= useState([]);
   const [showFull,setshowFull] = useState(false);
   const [showMoreProducts , setShowMoreProducts] = useState(false);
+  // const [addtoCart,setAddToCart] = useState(false)
   const navigate = useNavigate();
+
+  const handleProductView=(id)=>{
+    navigate(`/home/product/${id}`)
+  }
 
 // verify use on page load
   useEffect(()=>{
@@ -26,7 +31,7 @@ function Home() {
     })
     .then(res=>{
       if(res.data.user.role !=='User'){
-        alert('Access denied .user only');
+        alert('Access denied. User only');
         navigate('/');
         return ;
       }
@@ -110,6 +115,9 @@ function Home() {
                     <p className="text-red-500 font-bold mt-2">
                       ${product.price}
                     </p>
+                    <button className='text-white bg-red-500 p-1 mr-2 rounded ' onClick={()=>handleProductView(product._id)}>
+                      View
+                    </button>
                   </div>
                 </div>
               ))}

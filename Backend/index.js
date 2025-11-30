@@ -11,6 +11,7 @@ const verifyToken  = require('./Middleware/auth')
 const productModel = require('./Models/Product');
 const { error, log } = require('console');
 const contactModel = require('./Models/Contact');
+const cartModel = require("./Models/Cart")
 
 // const upload = multer({dest:"uploads/"});
 
@@ -72,6 +73,69 @@ app.post('/',async(req,res)=>{
     
 })
 
+// add to cart
+app.post("/cart/add", verifyToken, async (req, res) => {
+  try {
+    const { productId } = req.body;
+    const userId = req.user._id;
+
+    let item = await cartModel.findOne({ userId, productId });
+
+    if (item) {
+      item.quantity += 1;
+      await item.save();
+    } else {
+      item = await cartModel.create({ userId, productId, quantity: 1 });
+    }
+
+    res.json({ message: "Added to cart", item });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// get cart item
+app.get("/cart", verifyToken, async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const cart = await cartModel.find({ userId }).populate("productId");
+
+    res.json(cart);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+// update cart quantity
+app.put("/cart/update/:id", async (req, res) => {
+  try {
+    const { quantity } = req.body;
+
+    const item = await cartModel.findByIdAndUpdate(
+      req.params.id,
+      { quantity },
+      { new: true }
+    );
+
+    res.json(item);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// delete cart item
+app.delete("/cart/:id", async (req, res) => {
+  try {
+    await cartModel.findByIdAndDelete(req.params.id);
+    res.json({ message: "Item removed" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+// admin Home page functionalities
 app.get('/adminHome/users/comments',async(req,res)=>{
   try{
     const contacts = await contactModel.find();
@@ -146,6 +210,22 @@ app.get("/products",async(req,res)=>{
     res.json(products);
   }catch(err){
     res.status(500).json({error: "Failed to fetch products"});
+  }
+})
+
+// to return product on productview page
+app.get("/product/:id",async(req,res)=>{
+  try {
+    const product = await productModel.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({ error: "Product not found" });
+    }
+
+    res.json(product);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Error fetching product" });
   }
 })
 

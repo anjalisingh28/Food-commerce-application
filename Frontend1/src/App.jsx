@@ -16,6 +16,9 @@ import Users from './components/Sidebar/UserComments';
 import UserComments from './components/Sidebar/UserComments';
 import RegisteredUser from './components/Sidebar/RegisteredUser';
 import EditProductDetails from './components/Sidebar/EditProductDetails';
+// import AddToCart from './components/AddToCart';
+import Cart from './components/Cart'
+import ProductView from './components/ProductView';
 
 console.log("Allthree",{AdminLayout,AdminHome,Products});
 function App() {
@@ -30,8 +33,11 @@ function App() {
           <Route path="/signup" element={<SignUp />} />
           <Route path="/" element={<Login />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/home/product/:id" element={<ProductView />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/cart" element={<Cart />} />
+
 
           <Route path="/adminHome" element={<AdminLayout />} >
               <Route index element = {<AdminHome/>} />
